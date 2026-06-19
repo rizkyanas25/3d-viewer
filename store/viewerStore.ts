@@ -18,6 +18,7 @@ type ViewerStore = {
   requestCameraView: (view: CameraViewName) => void;
   requestFitToView: () => void;
   requestResetCamera: () => void;
+  requestResetView: () => void;
   setImporting: (isImporting: boolean, message?: string | null) => void;
   setImportSummary: (summary: ImportSummary | null) => void;
   clearImportMessage: () => void;
@@ -79,6 +80,10 @@ export const useViewerStore = create<ViewerStore>((set) => ({
     set({
       activeCameraView: "Isometric",
       cameraCommand: { id: nextCameraCommandId(), type: "reset" },
+    }),
+  requestResetView: () =>
+    set({
+      cameraCommand: { id: nextCameraCommandId(), type: "reset-view" },
     }),
   setImporting: (isImporting, message = null) =>
     set({ isImporting, importMessage: message }),

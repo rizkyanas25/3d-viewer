@@ -22,6 +22,10 @@ export type CameraCommand =
   | {
       id: number;
       type: "reset";
+    }
+  | {
+      id: number;
+      type: "reset-view";
     };
 
 export type CameraViewPreset = {

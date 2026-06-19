@@ -35,6 +35,7 @@ export function CameraController({ controlsRef }: CameraControllerProps) {
   const { camera, invalidate } = useThree();
   const models = useViewerStore((state) => state.models);
   const cameraCommand = useViewerStore((state) => state.cameraCommand);
+  const activeCameraView = useViewerStore((state) => state.activeCameraView);
   const animationRef = useRef<CameraAnimation | null>(null);
   const lastCommandId = useRef<number | null>(null);
   const bounds = useMemo(() => getVisibleModelBounds(models), [models]);
@@ -93,29 +94,33 @@ export function CameraController({ controlsRef }: CameraControllerProps) {
         return;
       }
 
+      const isResetView = command.type === "reset-view";
       const preset =
         command.type === "reset"
           ? defaultCameraView
-          : cameraViewPresets.find((view) => view.name === command.view) ??
-            defaultCameraView;
+          : isResetView
+            ? (cameraViewPresets.find((view) => view.name === activeCameraView) ?? defaultCameraView)
+            : (cameraViewPresets.find((view) => view.name === command.view) ?? defaultCameraView);
+
       const target =
         command.type === "reset"
           ? DEFAULT_TARGET
           : targetBounds?.center ?? DEFAULT_TARGET;
+
       const radius =
         command.type === "reset"
           ? DEFAULT_RADIUS
           : targetBounds?.radius ?? DEFAULT_RADIUS;
-
-      animateTo(
-        target,
-        new Vector3(...preset.direction).normalize(),
-        new Vector3(...preset.up).normalize(),
-        radius,
-        preset,
-      );
-    },
-    [animateTo, bounds, camera, controlsRef],
+ 
+       animateTo(
+         target,
+         new Vector3(...preset.direction).normalize(),
+         new Vector3(...preset.up).normalize(),
+         radius,
+         preset,
+       );
+     },
+     [animateTo, bounds, camera, controlsRef, activeCameraView],
   );
 
   useEffect(() => {

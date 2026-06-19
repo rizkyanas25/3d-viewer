@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, RotateCcw } from "lucide-react";
+import { Maximize2, RefreshCw, RotateCcw } from "lucide-react";
 import { useViewerStore } from "@/store/viewerStore";
 import { cameraViews } from "./viewer-content";
 
@@ -9,6 +9,7 @@ export function CameraToolbar() {
   const requestCameraView = useViewerStore((state) => state.requestCameraView);
   const requestFitToView = useViewerStore((state) => state.requestFitToView);
   const requestResetCamera = useViewerStore((state) => state.requestResetCamera);
+  const requestResetView = useViewerStore((state) => state.requestResetView);
 
   return (
     <>
@@ -42,8 +43,16 @@ export function CameraToolbar() {
         </button>
         <button
           className="glass-icon-button"
+          onClick={requestResetView}
+          title="Reset current view preset"
+          type="button"
+        >
+          <RefreshCw className="h-5 w-5" />
+        </button>
+        <button
+          className="glass-icon-button"
           onClick={requestResetCamera}
-          title="Reset camera"
+          title="Reset camera to default"
           type="button"
         >
           <RotateCcw className="h-5 w-5" />
