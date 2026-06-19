@@ -1,7 +1,18 @@
+"use client";
+
 import { Activity, Cpu, Orbit } from "lucide-react";
-import { sceneStats } from "./viewer-content";
+import { useViewerStore } from "@/store/viewerStore";
 
 export function StatusStrip() {
+  const models = useViewerStore((state) => state.models);
+  const loadedModels = models.filter((model) => model.status === "loaded");
+  const formats = [...new Set(loadedModels.map((model) => model.format.toUpperCase()))];
+  const sceneStats = [
+    { label: "Models", value: `${loadedModels.length}` },
+    { label: "Formats", value: formats.length > 0 ? formats.join("/") : "GLB/STL" },
+    { label: "Mode", value: "Orbit" },
+  ];
+
   return (
     <div className="glass-panel pointer-events-auto absolute bottom-8 left-6 hidden rounded-[1.75rem] p-2 lg:block">
       <div className="flex items-center gap-2">

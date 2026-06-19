@@ -1,0 +1,157 @@
+import { GLTFLoader, STLLoader } from "three-stdlib";
+import {
+  Box3,
+  BufferGeometry,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  Vector3,
+} from "three";
+import type { ModelFormat, ViewerModel } from "@/types/viewer";
+
+const supportedFormats = new Set<ModelFormat>(["glb", "gltf", "stl"]);
+
+export function getModelFormat(file: File): ModelFormat | null {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+
+  if (!extension || !supportedFormats.has(extension as ModelFormat)) {
+    return null;
+  }
+
+  return extension as ModelFormat;
+}
+
+export async function loadModelFile(
+  file: File,
+  placementIndex: number,
+): Promise<ViewerModel> {
+  const format = getModelFormat(file);
+  const url = URL.createObjectURL(file);
+  const id = createModelId(file.name);
+  const position = getModelPosition(placementIndex);
+  const sizeLabel = formatBytes(file.size);
+
+  if (!format) {
+    return {
+      id,
+      name: file.name,
+      format: "glb",
+      status: "error",
+      url,
+      position,
+      error: "Unsupported file type. Please use GLB, GLTF, or STL.",
+      sizeLabel,
+    };
+  }
+
+  try {
+    if (format === "stl") {
+      const loader = new STLLoader();
+      const geometry = await loader.loadAsync(url);
+      prepareGeometry(geometry);
+
+      return {
+        id,
+        name: file.name,
+        format,
+        status: "loaded",
+        url,
+        position,
+        source: "stl",
+        geometry,
+        color: "#a7b8d8",
+        sizeLabel,
+      };
+    }
+
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(url);
+    const object = gltf.scene;
+
+    prepareObject(object);
+
+    return {
+      id,
+      name: file.name,
+      format,
+      status: "loaded",
+      url,
+      position,
+      source: "gltf",
+      object,
+      sizeLabel,
+    };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+
+    return {
+      id,
+      name: file.name,
+      format,
+      status: "error",
+      url,
+      position,
+      error:
+        error instanceof Error
+          ? error.message
+          : "The model could not be parsed.",
+      sizeLabel,
+    };
+  }
+}
+
+function createModelId(fileName: string) {
+  const slug = fileName
+    .replace(/\.[^/.]+$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const suffix =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID().slice(0, 8)
+      : `${Date.now()}`;
+
+  return `${slug || "model"}-${suffix}`;
+}
+
+function getModelPosition(index: number): [number, number, number] {
+  const column = index % 3;
+  const row = Math.floor(index / 3);
+
+  return [(column - 1) * 2.8, 0, row * -2.8];
+}
+
+function prepareGeometry(geometry: BufferGeometry) {
+  geometry.center();
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+}
+
+function prepareObject(object: Object3D) {
+  object.traverse((child) => {
+    if (child instanceof Mesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+
+      if (!child.material) {
+        child.material = new MeshStandardMaterial({
+          color: "#a7b8d8",
+          roughness: 0.55,
+          metalness: 0.08,
+        });
+      }
+    }
+  });
+
+  const box = new Box3().setFromObject(object);
+  const center = box.getCenter(new Vector3());
+  object.position.sub(center);
+}
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
