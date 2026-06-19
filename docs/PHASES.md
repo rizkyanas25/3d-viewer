@@ -1,5 +1,9 @@
 # 3D Viewer Implementation Phases
 
+> [!NOTE]
+> **Development Strategy & Code Reuse Note:**
+> To complete the development efficiently within the assessment time limit, this project leverages pre-existing code structures, Zustand store boilerplate, and 3D canvas modules from our local `prosthetic-editor` project. By refactoring, converting Vite JS modules into Next.js App Router + TypeScript, and removing editor-specific components (CSG, measurements, transform tools), we accelerated scaffolding (Phases 1-2) and loading setups (Phases 3-4), focusing our development cycles on implementing camera preset animations and custom orientation gizmos.
+
 ## Phase 0 — Product Planning
 
 ### Goal

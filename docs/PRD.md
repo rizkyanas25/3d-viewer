@@ -4,6 +4,14 @@
 
 `3d-viewer` is a web-based 3D model viewer built with Next.js, React, TypeScript, Three.js, React Three Fiber, and Drei. The app allows users to load multiple 3D assets, view them in a shared scene, control camera orientation, and manage loaded models through a polished UI inspired by the existing Prosthetic Editor design language.
 
+## Development Methodology & Code Reuse
+
+To accelerate pengerjaan (development speed) and ensure high visual fidelity, this project directly reuses structural boilerplate, 3D canvas components, and state management patterns from our existing local application, `prosthetic-editor`. Rather than building the viewer from the ground up, we ported and refined key mechanisms:
+- **3D Canvas & Loader Boilerplate:** Reused and converted Vite-based React hooks and helper functions for GLTF/STL file loading and GPU memory cleanup.
+- **Glassmorphism UI Shell:** Ported visual component structures (floating sidebar, centered control navs, loading overlays) to a Next.js App Router + TypeScript codebase.
+- **Zustand Store Patterns:** Adapted the global store architecture for tracking active selections and model listings.
+- **Scope Exclusion:** Editor-specific features (CSG boolean operations, transform gizmos, primitive creation, measurement systems) from the reference project were completely excluded to deliver a lightweight, specialized 3D viewer.
+
 ## Goals
 
 - Build a focused assessment-ready 3D viewer that satisfies the technical test requirements.
