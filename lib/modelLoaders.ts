@@ -131,8 +131,8 @@ function prepareGeometry(geometry: BufferGeometry) {
 function prepareObject(object: Object3D) {
   object.traverse((child) => {
     if (child instanceof Mesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
+      child.castShadow = false;
+      child.receiveShadow = false;
 
       if (!child.material) {
         child.material = new MeshStandardMaterial({

@@ -1,4 +1,4 @@
-import { Moon, Sparkles } from "lucide-react";
+import { Box, MousePointer2 } from "lucide-react";
 
 export function Header() {
   return (
@@ -21,14 +21,16 @@ export function Header() {
         </div>
       </div>
 
-      <button
-        className="glass-button flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium text-zinc-300"
-        type="button"
-      >
-        <Moon className="h-4 w-4 text-blue-300" />
-        Dark viewer mode
-        <Sparkles className="h-3.5 w-3.5 text-zinc-500" />
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="glass-button flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium text-zinc-300">
+          <Box className="h-4 w-4 text-blue-300" />
+          GLB / GLTF / STL
+        </div>
+        <div className="glass-button flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium text-zinc-300">
+          <MousePointer2 className="h-4 w-4 text-blue-300" />
+          Drag & drop ready
+        </div>
+      </div>
     </header>
   );
 }

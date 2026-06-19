@@ -39,7 +39,7 @@ export function ModelRenderer({ model }: ModelRendererProps) {
       }}
       position={model.position}
     >
-        <mesh castShadow receiveShadow geometry={model.geometry}>
+        <mesh geometry={model.geometry}>
           <meshStandardMaterial
             color={isSelected ? "#60a5fa" : model.color}
             metalness={0.08}

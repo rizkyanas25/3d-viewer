@@ -13,8 +13,10 @@ export function ViewerCanvas() {
     <Canvas
       className="absolute inset-0"
       camera={{ position: [6, 4.5, 6], fov: 40 }}
-      shadows
-      gl={{ antialias: true, preserveDrawingBuffer: true }}
+      dpr={[1, 1.5]}
+      frameloop="demand"
+      gl={{ antialias: true, powerPreference: "high-performance" }}
+      performance={{ min: 0.5 }}
     >
       <color attach="background" args={["#09090b"]} />
       <fog attach="fog" args={["#09090b", 16, 42]} />
@@ -23,17 +25,14 @@ export function ViewerCanvas() {
       <OrbitControls
         makeDefault
         enableDamping
-        dampingFactor={0.08}
+        dampingFactor={0.12}
         maxDistance={80}
         minDistance={0.2}
       />
 
       <SceneLights />
 
-      <gridHelper
-        args={[28, 28, "#1d4ed8", "#27272a"]}
-        position={[0, -0.02, 0]}
-      />
+      <gridHelper args={[28, 20, "#1d4ed8", "#27272a"]} position={[0, -0.02, 0]} />
 
       <group>
         {models.map((model) => (
