@@ -13,7 +13,7 @@ export function ModelRenderer({ model }: ModelRendererProps) {
   const selectModel = useViewerStore((state) => state.selectModel);
   const isSelected = selectedModelId === model.id;
 
-  if (model.status !== "loaded") return null;
+  if (model.status !== "loaded" || !model.visible) return null;
 
   if (model.source === "gltf") {
     return (
@@ -39,14 +39,14 @@ export function ModelRenderer({ model }: ModelRendererProps) {
       }}
       position={model.position}
     >
-        <mesh geometry={model.geometry}>
-          <meshStandardMaterial
-            color={isSelected ? "#60a5fa" : model.color}
-            metalness={0.08}
-            roughness={0.48}
-          />
-          {isSelected ? <Edges color="#bfdbfe" threshold={20} /> : null}
-        </mesh>
+      <mesh geometry={model.geometry}>
+        <meshStandardMaterial
+          color={isSelected ? "#60a5fa" : model.color}
+          metalness={0.08}
+          roughness={0.48}
+        />
+        {isSelected ? <Edges color="#bfdbfe" threshold={20} /> : null}
+      </mesh>
     </group>
   );
 }

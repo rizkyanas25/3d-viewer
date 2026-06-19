@@ -12,6 +12,7 @@ export type ViewerModel =
       status: "loaded";
       url: string;
       position: Vector3Tuple;
+      visible: boolean;
       source: "gltf";
       object: Object3D;
       sizeLabel: string;
@@ -23,6 +24,7 @@ export type ViewerModel =
       status: "loaded";
       url: string;
       position: Vector3Tuple;
+      visible: boolean;
       source: "stl";
       geometry: BufferGeometry;
       color: string;
@@ -35,6 +37,7 @@ export type ViewerModel =
       status: "error";
       url: string;
       position: Vector3Tuple;
+      visible: boolean;
       error: string;
       sizeLabel: string;
     };

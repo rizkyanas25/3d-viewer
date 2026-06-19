@@ -5,8 +5,11 @@ import {
   AlertTriangle,
   Box,
   CheckSquare,
+  Eye,
+  EyeOff,
   Info,
   Layers3,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -19,10 +22,19 @@ export function ModelPanel() {
   const models = useViewerStore((state) => state.models);
   const selectedModelId = useViewerStore((state) => state.selectedModelId);
   const selectModel = useViewerStore((state) => state.selectModel);
+  const toggleModelVisibility = useViewerStore(
+    (state) => state.toggleModelVisibility,
+  );
+  const removeModel = useViewerStore((state) => state.removeModel);
   const importMessage = useViewerStore((state) => state.importMessage);
   const importSummary = useViewerStore((state) => state.importSummary);
   const clearImportMessage = useViewerStore((state) => state.clearImportMessage);
   const { importFiles } = useModelImport();
+  const loadedCount = models.filter((model) => model.status === "loaded").length;
+  const visibleCount = models.filter(
+    (model) => model.status === "loaded" && model.visible,
+  ).length;
+  const selectedModel = models.find((model) => model.id === selectedModelId);
 
   return (
     <aside className="glass-panel pointer-events-auto absolute bottom-32 right-6 top-6 flex w-80 flex-col overflow-hidden rounded-[2rem]">
@@ -46,15 +58,24 @@ export function ModelPanel() {
             const isError = model.status === "error";
 
             return (
-              <button
+              <div
                 className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl p-3 text-left transition ${
                   isSelected
                     ? "bg-blue-500/15 text-white ring-1 ring-blue-400/30"
                     : "text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300"
-                } ${isError ? "ring-1 ring-red-400/20" : ""}`}
+                } ${isError ? "ring-1 ring-red-400/20" : ""} ${
+                  model.visible ? "" : "opacity-50"
+                }`}
                 key={model.id}
                 onClick={() => selectModel(model.id)}
-                type="button"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectModel(model.id);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
               >
                 {isError ? (
                   <AlertTriangle className="relative z-10 h-4 w-4 text-red-300" />
@@ -70,9 +91,37 @@ export function ModelPanel() {
                 {isSelected ? (
                   <CheckSquare className="relative z-10 h-4 w-4 text-blue-300" />
                 ) : (
-                  <X className="relative z-10 h-4 w-4 opacity-20" />
+                  <span className="relative z-10 h-4 w-4" />
                 )}
-              </button>
+                <div className="relative z-10 ml-1 flex items-center gap-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
+                  <button
+                    className="rounded-xl p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleModelVisibility(model.id);
+                    }}
+                    title={model.visible ? "Hide model" : "Show model"}
+                    type="button"
+                  >
+                    {model.visible ? (
+                      <Eye className="h-4 w-4" />
+                    ) : (
+                      <EyeOff className="h-4 w-4" />
+                    )}
+                  </button>
+                  <button
+                    className="rounded-xl p-2 text-zinc-400 transition hover:bg-red-500/15 hover:text-red-300"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeModel(model.id);
+                    }}
+                    title="Delete model"
+                    type="button"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
             );
           })
         ) : (
@@ -89,6 +138,42 @@ export function ModelPanel() {
       </div>
 
       <div className="border-t border-white/10 p-4">
+        {models.length > 0 ? (
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                Loaded
+              </p>
+              <p className="mt-1 text-sm font-semibold text-zinc-200">
+                {loadedCount}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                Visible
+              </p>
+              <p className="mt-1 text-sm font-semibold text-zinc-200">
+                {visibleCount}
+              </p>
+            </div>
+          </div>
+        ) : null}
+
+        {selectedModel ? (
+          <div className="mb-3 rounded-2xl border border-blue-400/20 bg-blue-500/10 p-3">
+            <p className="truncate text-xs font-semibold text-blue-100">
+              {selectedModel.name}
+            </p>
+            <p className="mt-1 text-[11px] leading-4 text-blue-100/60">
+              {selectedModel.status === "error"
+                ? selectedModel.error
+                : `${selectedModel.format.toUpperCase()} · ${
+                    selectedModel.visible ? "Visible" : "Hidden"
+                  }`}
+            </p>
+          </div>
+        ) : null}
+
         {importMessage ? (
           <div
             className={`mb-3 rounded-2xl border p-3 text-xs leading-5 ${

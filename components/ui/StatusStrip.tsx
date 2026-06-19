@@ -6,9 +6,12 @@ import { useViewerStore } from "@/store/viewerStore";
 export function StatusStrip() {
   const models = useViewerStore((state) => state.models);
   const loadedModels = models.filter((model) => model.status === "loaded");
-  const formats = [...new Set(loadedModels.map((model) => model.format.toUpperCase()))];
+  const visibleModels = loadedModels.filter((model) => model.visible);
+  const formats = [
+    ...new Set(visibleModels.map((model) => model.format.toUpperCase())),
+  ];
   const sceneStats = [
-    { label: "Models", value: `${loadedModels.length}`, icon: Box },
+    { label: "Visible", value: `${visibleModels.length}/${loadedModels.length}`, icon: Box },
     {
       label: "Formats",
       value: formats.length > 0 ? formats.join("/") : "GLB/STL",

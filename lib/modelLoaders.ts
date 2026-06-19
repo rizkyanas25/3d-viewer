@@ -39,6 +39,7 @@ export async function loadModelFile(
       status: "error",
       url,
       position,
+      visible: false,
       error: "Unsupported file type. Please use GLB, GLTF, or STL.",
       sizeLabel,
     };
@@ -57,6 +58,7 @@ export async function loadModelFile(
         status: "loaded",
         url,
         position,
+        visible: true,
         source: "stl",
         geometry,
         color: "#a7b8d8",
@@ -77,6 +79,7 @@ export async function loadModelFile(
       status: "loaded",
       url,
       position,
+      visible: true,
       source: "gltf",
       object,
       sizeLabel,
@@ -91,6 +94,7 @@ export async function loadModelFile(
       status: "error",
       url,
       position,
+      visible: false,
       error:
         error instanceof Error
           ? error.message

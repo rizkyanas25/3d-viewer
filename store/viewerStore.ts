@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { disposeViewerModel } from "@/lib/modelDisposal";
 import type { ImportSummary, ViewerModel } from "@/types/viewer";
 
 type ViewerStore = {
@@ -9,6 +10,8 @@ type ViewerStore = {
   importSummary: ImportSummary | null;
   addModels: (models: ViewerModel[]) => void;
   selectModel: (id: string | null) => void;
+  toggleModelVisibility: (id: string) => void;
+  removeModel: (id: string) => void;
   setImporting: (isImporting: boolean, message?: string | null) => void;
   setImportSummary: (summary: ImportSummary | null) => void;
   clearImportMessage: () => void;
@@ -28,6 +31,28 @@ export const useViewerStore = create<ViewerStore>((set) => ({
         state.selectedModelId,
     })),
   selectModel: (id) => set({ selectedModelId: id }),
+  toggleModelVisibility: (id) =>
+    set((state) => ({
+      models: state.models.map((model) =>
+        model.id === id ? { ...model, visible: !model.visible } : model,
+      ),
+    })),
+  removeModel: (id) =>
+    set((state) => {
+      const modelToRemove = state.models.find((model) => model.id === id);
+
+      if (modelToRemove) {
+        disposeViewerModel(modelToRemove);
+      }
+
+      const nextModels = state.models.filter((model) => model.id !== id);
+      const selectedModelId =
+        state.selectedModelId === id
+          ? nextModels.find((model) => model.status === "loaded")?.id ?? null
+          : state.selectedModelId;
+
+      return { models: nextModels, selectedModelId };
+    }),
   setImporting: (isImporting, message = null) =>
     set({ isImporting, importMessage: message }),
   setImportSummary: (summary) => set({ importSummary: summary }),
