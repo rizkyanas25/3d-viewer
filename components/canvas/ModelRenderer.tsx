@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useThree } from "@react-three/fiber";
 import { Clone, Edges } from "@react-three/drei";
 import type { ViewerModel } from "@/types/viewer";
 import { useViewerStore } from "@/store/viewerStore";
@@ -11,7 +13,14 @@ type ModelRendererProps = {
 export function ModelRenderer({ model }: ModelRendererProps) {
   const selectedModelId = useViewerStore((state) => state.selectedModelId);
   const selectModel = useViewerStore((state) => state.selectModel);
+  const invalidate = useThree((state) => state.invalidate);
   const isSelected = selectedModelId === model.id;
+
+  // Force a canvas re-render when this model mounts or its visibility/status
+  // changes. Required because the canvas uses frameloop="demand".
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, model.visible, model.status]);
 
   if (model.status !== "loaded" || !model.visible) return null;
 

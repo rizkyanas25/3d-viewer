@@ -9,7 +9,6 @@ import { Header } from "./Header";
 import { LoadingOverlay } from "./LoadingOverlay";
 import { ModelPanel } from "./ModelPanel";
 import { ScenePlaceholder } from "./ScenePlaceholder";
-import { StatusStrip } from "./StatusStrip";
 
 export function AppShell() {
   const [isDragging, setIsDragging] = useState(false);
@@ -41,7 +40,6 @@ export function AppShell() {
       <div className="pointer-events-none absolute inset-0 z-10 p-6">
         <Header />
         <ModelPanel />
-        <StatusStrip />
         <CameraToolbar />
       </div>
 

@@ -7,6 +7,8 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useViewerStore } from "@/store/viewerStore";
 import { CameraController } from "./CameraController";
 import { ModelRenderer } from "./ModelRenderer";
+import { OrientationGizmo } from "./OrientationGizmo";
+import { SceneInvalidator } from "./SceneInvalidator";
 import { SceneLights } from "./SceneLights";
 
 export function ViewerCanvas() {
@@ -35,6 +37,7 @@ export function ViewerCanvas() {
         minDistance={0.2}
       />
       <CameraController controlsRef={controlsRef} />
+      <SceneInvalidator models={models} />
 
       <SceneLights />
 
@@ -45,6 +48,8 @@ export function ViewerCanvas() {
           <ModelRenderer key={model.id} model={model} />
         ))}
       </group>
+
+      <OrientationGizmo />
     </Canvas>
   );
 }

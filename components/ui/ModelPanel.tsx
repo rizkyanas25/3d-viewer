@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useModelImport } from "@/hooks/useModelImport";
 import { useViewerStore } from "@/store/viewerStore";
-import { emptyStateHighlights } from "./viewer-content";
 
 export function ModelPanel() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -37,7 +36,7 @@ export function ModelPanel() {
   const selectedModel = models.find((model) => model.id === selectedModelId);
 
   return (
-    <aside className="glass-panel pointer-events-auto absolute bottom-32 right-6 top-6 flex w-80 flex-col overflow-hidden rounded-[2rem]">
+    <aside className="glass-panel pointer-events-auto absolute bottom-6 right-6 top-6 flex w-80 flex-col overflow-hidden rounded-[2rem]">
       <div className="flex items-center gap-3 border-b border-white/10 p-4">
         <div className="rounded-xl bg-blue-500/10 p-2 text-blue-300">
           <Layers3 className="h-5 w-5" />
@@ -197,24 +196,17 @@ export function ModelPanel() {
         ) : null}
 
         <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <Info className="h-4 w-4 text-blue-300" />
-            Import Targets
-          </div>
-          <div className="space-y-3">
-            {emptyStateHighlights.map((item) => (
-              <div className="flex items-start gap-3" key={item.label}>
-                <item.icon className="mt-0.5 h-4 w-4 text-zinc-500" />
-                <div>
-                  <p className="text-xs font-medium text-zinc-300">
-                    {item.label}
-                  </p>
-                  <p className="text-[11px] leading-4 text-zinc-500">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-blue-500/10 p-2 text-blue-300">
+              <Upload className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Upload Models</p>
+              <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+                Supports multiple GLB, GLTF, and STL files. GLB is recommended
+                for complete scenes.
+              </p>
+            </div>
           </div>
         </div>
 
