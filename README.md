@@ -9,7 +9,7 @@
 
 **A premium web-based 3D viewer for simultaneous loading, inspection, and management of multiple 3D assets**
 
-[Live Demo](#) • [PRD](./docs/PRD.md) • [Phases](./docs/PHASES.md) • [AI Usage Report](./docs/AI_USAGE.md) • [Contact](#contact)
+[Live Demo](https://3d-viewer-nyunkk.vercel.app/) • [PRD](./docs/PRD.md) • [Phases](./docs/PHASES.md) • [AI Usage Report](./docs/AI_USAGE.md) • [Contact](#contact)
 
 </div>
 
