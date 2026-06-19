@@ -1,13 +1,17 @@
 "use client";
 
+import { useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useViewerStore } from "@/store/viewerStore";
+import { CameraController } from "./CameraController";
 import { ModelRenderer } from "./ModelRenderer";
 import { SceneLights } from "./SceneLights";
 
 export function ViewerCanvas() {
   const models = useViewerStore((state) => state.models);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
   return (
     <Canvas
@@ -23,12 +27,14 @@ export function ViewerCanvas() {
 
       <PerspectiveCamera makeDefault position={[6, 4.5, 6]} fov={40} />
       <OrbitControls
+        ref={controlsRef}
         makeDefault
         enableDamping
         dampingFactor={0.12}
         maxDistance={80}
         minDistance={0.2}
       />
+      <CameraController controlsRef={controlsRef} />
 
       <SceneLights />
 

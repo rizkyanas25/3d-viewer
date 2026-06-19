@@ -7,16 +7,9 @@ import {
   Upload,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { cameraViewPresets } from "@/lib/cameraViews";
 
-export const cameraViews = [
-  "Front",
-  "Back",
-  "Left",
-  "Right",
-  "Top",
-  "Bottom",
-  "Isometric",
-];
+export const cameraViews = cameraViewPresets.map((preset) => preset.name);
 
 export const sceneStats = [
   { label: "Models", value: "0" },
