@@ -9,6 +9,7 @@ import { Header } from "./Header";
 import { LoadingOverlay } from "./LoadingOverlay";
 import { ModelPanel } from "./ModelPanel";
 import { ScenePlaceholder } from "./ScenePlaceholder";
+import { ToastContainer } from "./ToastContainer";
 
 export function AppShell() {
   const [isDragging, setIsDragging] = useState(false);
@@ -52,6 +53,7 @@ export function AppShell() {
       ) : null}
 
       <LoadingOverlay />
+      <ToastContainer />
     </main>
   );
 }

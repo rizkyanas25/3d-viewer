@@ -244,3 +244,44 @@ Perform final quality pass before submission.
 - Borrow the visual style, not the whole product scope.
 - Prefer solving required assessment features before bonus features.
 - Use bonus features only when they do not risk core stability.
+
+## Phase 9 — Dental Assembly Support & UI Refinements
+
+### Goal
+
+Address feedback from the assessment review: ensure multi-part STL assemblies
+(e.g. the provided 59-part dental dataset) reconstruct correctly in the scene,
+and fix minor UI issues identified post-submission. Also includes bonus UX
+improvements to the model panel.
+
+### Tasks
+
+- Analyze provided dental assets to understand coordinate system and scale.
+- Remove per-model centering (`geometry.center()` for STL, `object.position.sub(center)` for GLTF) so original world-space coordinates are preserved.
+- Remove index-based placement offset; all models load at world origin `[0,0,0]`.
+- Auto trigger fit-to-view after import to frame the full assembly immediately.
+- Expand `OrbitControls` `maxDistance` from 80 to 500 for models with millimeter-unit coordinates.
+- Push fog range from `[16, 42]` to `[120, 300]` to prevent clipping.
+- Relocate `OrientationGizmo` from hardcoded `bottom-right` to `bottom-left` to avoid overlap at any screen size.
+- Merge camera view preset buttons and action buttons into a single unified toolbar with visual separator.
+- Add multi-select checkboxes per model card with animated bulk action bar (toggle visibility, bulk delete with inline confirm).
+- Add select all / deselect all toggle in the panel header.
+- Add filename-based duplicate detection on import; skip duplicates and highlight existing model card when exactly one duplicate is found.
+- Replace inline import message in the panel with a viewport-level toast notification system (top-center, auto-dismiss).
+- Add smooth scroll-into-view when selected model changes.
+
+### Deliverables
+
+- All 58 dental STL parts load and reconstruct the full assembly correctly.
+- Camera auto-frames the assembly on import.
+- UI toolbar is clean and readable without layout collisions.
+- Model panel supports bulk selection, bulk actions, and duplicate-aware import.
+- Toast notifications provide clear feedback without cluttering the panel.
+
+### Validation
+
+- Load all provided dental assets simultaneously and verify full assembly reconstruction.
+- Test fit-to-view, camera presets, and orbit controls with the loaded assembly.
+- Verify toolbar layout at standard viewport sizes.
+- Test bulk select/deselect, toggle visibility, and bulk delete with confirm flow.
+- Test duplicate upload detection with single and multiple files.

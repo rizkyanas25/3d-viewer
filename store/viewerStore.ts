@@ -3,40 +3,62 @@ import { disposeViewerModel } from "@/lib/modelDisposal";
 import type { CameraCommand, CameraViewName } from "@/lib/cameraViews";
 import type { ImportSummary, ViewerModel } from "@/types/viewer";
 
+export type ToastVariant = "success" | "warning" | "info";
+
+export type Toast = {
+  id: number;
+  message: string;
+  variant: ToastVariant;
+};
+
 type ViewerStore = {
   models: ViewerModel[];
   selectedModelId: string | null;
+  checkedModelIds: Set<string>;
   isImporting: boolean;
-  importMessage: string | null;
   importSummary: ImportSummary | null;
+  toasts: Toast[];
   activeCameraView: CameraViewName;
   cameraCommand: CameraCommand | null;
   addModels: (models: ViewerModel[]) => void;
   selectModel: (id: string | null) => void;
   toggleModelVisibility: (id: string) => void;
   removeModel: (id: string) => void;
+  toggleModelChecked: (id: string) => void;
+  clearChecked: () => void;
+  toggleAllChecked: () => void;
+  toggleCheckedVisibility: () => void;
+  removeChecked: () => void;
   requestCameraView: (view: CameraViewName) => void;
   requestFitToView: () => void;
   requestResetCamera: () => void;
   requestResetView: () => void;
   setImporting: (isImporting: boolean, message?: string | null) => void;
   setImportSummary: (summary: ImportSummary | null) => void;
-  clearImportMessage: () => void;
+  addToast: (message: string, variant?: ToastVariant) => void;
+  removeToast: (id: number) => void;
 };
 
 let cameraCommandId = 0;
+let toastId = 0;
 
 function nextCameraCommandId() {
   cameraCommandId += 1;
   return cameraCommandId;
 }
 
+function nextToastId() {
+  toastId += 1;
+  return toastId;
+}
+
 export const useViewerStore = create<ViewerStore>((set) => ({
   models: [],
   selectedModelId: null,
+  checkedModelIds: new Set<string>(),
   isImporting: false,
-  importMessage: null,
   importSummary: null,
+  toasts: [],
   activeCameraView: "Isometric",
   cameraCommand: null,
   addModels: (models) =>
@@ -66,8 +88,62 @@ export const useViewerStore = create<ViewerStore>((set) => ({
         state.selectedModelId === id
           ? nextModels.find((model) => model.status === "loaded")?.id ?? null
           : state.selectedModelId;
+      const checkedModelIds = new Set(state.checkedModelIds);
+      checkedModelIds.delete(id);
 
-      return { models: nextModels, selectedModelId };
+      return { models: nextModels, selectedModelId, checkedModelIds };
+    }),
+  toggleModelChecked: (id) =>
+    set((state) => {
+      const checkedModelIds = new Set(state.checkedModelIds);
+      if (checkedModelIds.has(id)) {
+        checkedModelIds.delete(id);
+      } else {
+        checkedModelIds.add(id);
+      }
+      return { checkedModelIds };
+    }),
+  clearChecked: () => set({ checkedModelIds: new Set<string>() }),
+  toggleAllChecked: () =>
+    set((state) => {
+      const allIds = state.models.map((m) => m.id);
+      const allChecked = allIds.every((id) => state.checkedModelIds.has(id));
+      // If all are already checked, deselect all; otherwise select all
+      return {
+        checkedModelIds: allChecked
+          ? new Set<string>()
+          : new Set<string>(allIds),
+      };
+    }),
+  toggleCheckedVisibility: () =>
+    set((state) => {
+      const checked = state.checkedModelIds;
+      const checkedModels = state.models.filter((m) => checked.has(m.id));
+      // Majority-rule: if most are visible, hide all; otherwise show all
+      const visibleCount = checkedModels.filter((m) => m.visible).length;
+      const makeVisible = visibleCount <= checkedModels.length / 2;
+      return {
+        models: state.models.map((model) =>
+          checked.has(model.id) ? { ...model, visible: makeVisible } : model,
+        ),
+      };
+    }),
+  removeChecked: () =>
+    set((state) => {
+      const checked = state.checkedModelIds;
+      state.models
+        .filter((m) => checked.has(m.id))
+        .forEach((m) => disposeViewerModel(m));
+      const nextModels = state.models.filter((m) => !checked.has(m.id));
+      const selectedModelId =
+        state.selectedModelId && checked.has(state.selectedModelId)
+          ? nextModels.find((m) => m.status === "loaded")?.id ?? null
+          : state.selectedModelId;
+      return {
+        models: nextModels,
+        selectedModelId,
+        checkedModelIds: new Set<string>(),
+      };
     }),
   requestCameraView: (view) =>
     set({
@@ -85,8 +161,15 @@ export const useViewerStore = create<ViewerStore>((set) => ({
     set({
       cameraCommand: { id: nextCameraCommandId(), type: "reset-view" },
     }),
-  setImporting: (isImporting, message = null) =>
-    set({ isImporting, importMessage: message }),
+  setImporting: (isImporting, _message = null) =>
+    set({ isImporting }),
   setImportSummary: (summary) => set({ importSummary: summary }),
-  clearImportMessage: () => set({ importMessage: null, importSummary: null }),
+  addToast: (message, variant = "info") =>
+    set((state) => ({
+      toasts: [...state.toasts, { id: nextToastId(), message, variant }],
+    })),
+  removeToast: (id) =>
+    set((state) => ({
+      toasts: state.toasts.filter((t) => t.id !== id),
+    })),
 }));
