@@ -5,7 +5,6 @@ import { useViewerStore } from "@/store/viewerStore";
 
 export function LoadingOverlay() {
   const isImporting = useViewerStore((state) => state.isImporting);
-  const importMessage = useViewerStore((state) => state.importMessage);
 
   if (!isImporting) return null;
 
@@ -15,7 +14,7 @@ export function LoadingOverlay() {
         <Loader2 className="h-10 w-10 animate-spin text-blue-300" />
         <h2 className="mt-4 text-lg font-semibold">Processing Models</h2>
         <p className="mt-2 max-w-xs text-sm leading-6 text-zinc-400">
-          {importMessage ?? "Parsing uploaded model files..."}
+          Parsing uploaded model files...
         </p>
       </div>
     </div>
