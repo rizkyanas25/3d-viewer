@@ -32,7 +32,6 @@ export function ModelRenderer({ model }: ModelRendererProps) {
           event.stopPropagation();
           selectModel(model.id);
         }}
-        position={model.position}
       >
         <Clone object={model.object} />
       </group>
@@ -46,7 +45,6 @@ export function ModelRenderer({ model }: ModelRendererProps) {
         event.stopPropagation();
         selectModel(model.id);
       }}
-      position={model.position}
     >
       <mesh geometry={model.geometry}>
         <meshStandardMaterial

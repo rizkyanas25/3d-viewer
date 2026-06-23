@@ -6,7 +6,7 @@
 
 ## Development Methodology & Code Reuse
 
-To accelerate pengerjaan (development speed) and ensure high visual fidelity, this project directly reuses structural boilerplate, 3D canvas components, and state management patterns from our existing local application, `prosthetic-editor`. Rather than building the viewer from the ground up, we ported and refined key mechanisms:
+To accelerate development speed and ensure high visual fidelity, this project directly reuses structural boilerplate, 3D canvas components, and state management patterns from our existing local application, `prosthetic-editor`. Rather than building the viewer from the ground up, we ported and refined key mechanisms:
 - **3D Canvas & Loader Boilerplate:** Reused and converted Vite-based React hooks and helper functions for GLTF/STL file loading and GPU memory cleanup.
 - **Glassmorphism UI Shell:** Ported visual component structures (floating sidebar, centered control navs, loading overlays) to a Next.js App Router + TypeScript codebase.
 - **Zustand Store Patterns:** Adapted the global store architecture for tracking active selections and model listings.

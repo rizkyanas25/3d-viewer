@@ -4,7 +4,7 @@ import { GizmoHelper, GizmoViewport } from "@react-three/drei";
 
 export function OrientationGizmo() {
   return (
-    <GizmoHelper alignment="bottom-right" margin={[420, 148]}>
+    <GizmoHelper alignment="bottom-left" margin={[80, 80]}>
       <GizmoViewport
         axisColors={["#ef4444", "#22c55e", "#3b82f6"]}
         labelColor="#f8fafc"

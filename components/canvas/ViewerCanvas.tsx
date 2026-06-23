@@ -25,15 +25,22 @@ export function ViewerCanvas() {
       performance={{ min: 0.5 }}
     >
       <color attach="background" args={["#09090b"]} />
-      <fog attach="fog" args={["#09090b", 16, 42]} />
+      {/*
+        Fog range pushed out to [120, 300] to accommodate large assemblies
+        in mm-scale coordinates (dental models around 70mm wide).
+        Original range [16, 42] was clipping parts of the model.
+      */}
+      <fog attach="fog" args={["#09090b", 120, 300]} />
 
       <PerspectiveCamera makeDefault position={[6, 4.5, 6]} fov={40} />
+      {/* maxDistance increased from 80 to 500 so user can zoom out far enough
+          to frame a full mm-scale assembly without hitting the orbit limit. */}
       <OrbitControls
         ref={controlsRef}
         makeDefault
         enableDamping
         dampingFactor={0.12}
-        maxDistance={80}
+        maxDistance={500}
         minDistance={0.2}
       />
       <CameraController controlsRef={controlsRef} />

@@ -5,10 +5,10 @@ import { getModelFormat, loadModelFile } from "@/lib/modelLoaders";
 import { useViewerStore } from "@/store/viewerStore";
 
 export function useModelImport() {
-  const models = useViewerStore((state) => state.models);
   const addModels = useViewerStore((state) => state.addModels);
   const setImporting = useViewerStore((state) => state.setImporting);
   const setImportSummary = useViewerStore((state) => state.setImportSummary);
+  const requestFitToView = useViewerStore((state) => state.requestFitToView);
 
   const importFiles = useCallback(
     async (fileList: FileList | File[]) => {
@@ -28,8 +28,8 @@ export function useModelImport() {
       setImporting(true, `Importing ${supportedFiles.length} model file(s)...`);
 
       const loadedModels = await Promise.all(
-        supportedFiles.map((file, index) =>
-          loadModelFile(file, models.length + index),
+        supportedFiles.map((file) =>
+          loadModelFile(file),
         ),
       );
       const loadedCount = loadedModels.filter(
@@ -45,8 +45,14 @@ export function useModelImport() {
           ? `${loadedCount} model(s) loaded, ${failedCount} failed.`
           : `${loadedCount} model(s) loaded successfully.`,
       );
+
+      if (loadedCount > 0) {
+        // Auto fit-to-view after import so the full assembly is immediately
+        // framed in the viewport without requiring a manual camera adjustment.
+        requestFitToView();
+      }
     },
-    [addModels, models.length, setImportSummary, setImporting],
+    [addModels, requestFitToView, setImportSummary, setImporting],
   );
 
   return { importFiles };

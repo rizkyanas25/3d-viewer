@@ -1,11 +1,9 @@
 import { GLTFLoader, STLLoader } from "three-stdlib";
 import {
-  Box3,
   BufferGeometry,
   Mesh,
   MeshStandardMaterial,
   Object3D,
-  Vector3,
 } from "three";
 import type { ModelFormat, ViewerModel } from "@/types/viewer";
 
@@ -23,12 +21,15 @@ export function getModelFormat(file: File): ModelFormat | null {
 
 export async function loadModelFile(
   file: File,
-  placementIndex: number,
 ): Promise<ViewerModel> {
   const format = getModelFormat(file);
   const url = URL.createObjectURL(file);
   const id = createModelId(file.name);
-  const position = getModelPosition(placementIndex);
+  // Group position fixed at world origin, no offset or centering applied.
+  // Each file's vertex coordinates already calibrated in shared world space
+  // by the source software, so loading all parts at [0,0,0] lets them
+  // reconstruct the full assembly correctly.
+  const position: [number, number, number] = [0, 0, 0];
   const sizeLabel = formatBytes(file.size);
 
   if (!format) {
@@ -118,15 +119,10 @@ function createModelId(fileName: string) {
   return `${slug || "model"}-${suffix}`;
 }
 
-function getModelPosition(index: number): [number, number, number] {
-  const column = index % 3;
-  const row = Math.floor(index / 3);
-
-  return [(column - 1) * 2.8, 0, row * -2.8];
-}
-
 function prepareGeometry(geometry: BufferGeometry) {
-  geometry.center();
+  // Removed geometry.center(). Centering each STL part individually
+  // would destroy relative positions between parts in a multi-file assembly.
+  // Vertex normals and bounding data still computed for lighting and camera framing.
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -147,10 +143,9 @@ function prepareObject(object: Object3D) {
       }
     }
   });
-
-  const box = new Box3().setFromObject(object);
-  const center = box.getCenter(new Vector3());
-  object.position.sub(center);
+  // Removed bounding box centering (object.position.sub(center)).
+  // Each loaded model must keep its original world-space position
+  // so the full assembly reconstructs correctly when all files loaded together.
 }
 
 function formatBytes(bytes: number) {

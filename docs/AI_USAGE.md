@@ -4,9 +4,9 @@ This document outlines the AI-assisted development process, tools, prompts, manu
 
 ---
 
-## 📦 Project Origin & Code Reuse (Why Pengerjaan was Accelerated)
+## 📦 Project Origin & Code Reuse (Why Development was Accelerated)
 
-To maximize efficiency and meet the 8-hour development target, this project was developed by referencing and reusing core structures from our pre-existing local React Three Fiber project, `prosthetic-editor`. This approach justified our rapid pengerjaan speed and high visual polish by avoiding boilerplate coding.
+To maximize efficiency and meet the 8-hour development target, this project was developed by referencing and reusing core structures from our pre-existing local React Three Fiber project, `prosthetic-editor`. This approach justified our development speed and high visual polish by avoiding boilerplate coding.
 
 ### What Was Reused & Refactored:
 - **State Store Architecture:** The Zustand store layout from `prosthetic-editor` was repurposed and converted to TypeScript to track active selections, model lists, and loading states.
@@ -18,12 +18,12 @@ To maximize efficiency and meet the 8-hour development target, this project was 
 
 ## 🛠️ Tools Used
 
-- **ChatGPT / Codex / Claude** — Primary AI coding assistants for project planning, architecture scaffolding, code generation, and debugging.
-- **Visual Studio Code / Cursor** — IDE workspace environment.
+- **ChatGPT / Gemini** — Primary AI coding assistants for project planning, architecture scaffolding, code generation, and debugging.
+- **Antigravity** — IDE workspace environment.
 
 ---
 
-## 💬 Prompts Used
+## 💬 Example of Used Prompts
 
 ### 1. Product Planning
 > "Review the frontend technical test requirements for a React/Next.js + Three.js 3D viewer. Help me draft a PRD (Product Requirements Document) and a phased implementation plan (Phases 0 to 8) to implement multi-model loading, predefined camera views, an orientation gizmo, and a polished dark-first glassmorphism UI."
@@ -64,7 +64,7 @@ To maximize efficiency and meet the 8-hour development target, this project was 
 ## 🚀 Challenges Encountered & Resolutions
 
 ### 1. Canvas Invalidation with `frameloop="demand"`
-* **Challenge:** Newly imported models were invisible upon loading. Because the canvas uses `frameloop="demand"` to save MacBook Air GPU cycles, frames are only drawn on demand. Asynchronous loading finished after the initial mounting frames, leaving the canvas blank.
+* **Challenge:** Newly imported models were invisible upon loading. Because the canvas uses `frameloop="demand"` to save device's GPU cycles, frames are only drawn on demand. Asynchronous loading finished after the initial mounting frames, leaving the canvas blank.
 * **Resolution:** Created `SceneInvalidator.tsx` to watch model list changes and added a `useEffect` inside `ModelRenderer.tsx` that calls R3F's `invalidate()` on mount and state change, forcing a canvas redraw.
 
 ### 2. Render Loop Hijacking by `GizmoHelper`
